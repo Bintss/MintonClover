@@ -9,16 +9,16 @@ interface Event { id: string; title: string; date: string; location: string; max
 interface ModalConfig { title: string; message: string; showCancel: boolean; onConfirm: () => void | Promise<void>; }
 
 const HomeScreen = () => {
-  const user = auth.currentUser; 
+  const user = auth.currentUser;
   const router = useRouter();
   const [events, setEvents] = useState<Event[]>([]);
   const [userRole, setUserRole] = useState<string>('member');
   const [userName, setUserName] = useState<string>('');
   const [modalVisible, setModalVisible] = useState(false);
-  const [modalConfig, setModalConfig] = useState<ModalConfig>({ title: '', message: '', showCancel: false, onConfirm: () => {}, });
+  const [modalConfig, setModalConfig] = useState<ModalConfig>({ title: '', message: '', showCancel: false, onConfirm: () => { }, });
 
   // ... (로직 부분은 기존과 완전히 동일하므로 생략 가능, 렌더링 부분만 바뀝니다) ...
-  const showModal = (title: string, message: string, showCancel: boolean = false, onConfirm: () => void | Promise<void> = () => {}) => {
+  const showModal = (title: string, message: string, showCancel: boolean = false, onConfirm: () => void | Promise<void> = () => { }) => {
     setModalConfig({ title, message, showCancel, onConfirm });
     setModalVisible(true);
   };
@@ -57,7 +57,7 @@ const HomeScreen = () => {
     const autoDeleteExpiredEvents = async () => {
       const now = new Date();
       events.forEach(async (event) => {
-        const eventDateStr = event.date.replace(' ', 'T'); 
+        const eventDateStr = event.date.replace(' ', 'T');
         const eventDate = new Date(eventDateStr);
         if (isNaN(eventDate.getTime())) return;
         const expirationTime = new Date(eventDate.getTime() + (12 * 60 * 60 * 1000));
@@ -68,7 +68,7 @@ const HomeScreen = () => {
   }, [events, isAdmin]);
 
   const handleDelete = (id: string) => {
-    showModal('삭제 확인', '정말 이 모임을 삭제하시겠습니까?', true, async () => { try { await deleteDoc(doc(db, 'events', id)); } catch(e) { console.error(e); } });
+    showModal('삭제 확인', '정말 이 모임을 삭제하시겠습니까?', true, async () => { try { await deleteDoc(doc(db, 'events', id)); } catch (e) { console.error(e); } });
   };
 
   const renderEventItem = ({ item }: { item: Event }) => (
@@ -80,7 +80,7 @@ const HomeScreen = () => {
         <View style={styles.infoRow}><Text style={styles.emoji}>📍</Text><Text style={styles.cardText}>{item.location}</Text></View>
         <View style={styles.infoRow}><Text style={styles.emoji}>👥</Text><Text style={styles.cardText}>정원 {item.maxPeople}명</Text></View>
       </View>
-      
+
       {isAdmin && (
         <TouchableOpacity onPress={() => handleDelete(item.id)} style={styles.deleteBtn}>
           <Text style={styles.deleteBtnText}>삭제</Text>
@@ -93,14 +93,14 @@ const HomeScreen = () => {
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <View style={styles.titleContainer}>
-            <Image source={require('../../assets/images/logo.png')} style={styles.headerLogo} />
-            <View>
-                <Text style={styles.welcomeTitle}>MintonClover</Text>
-                <Text style={styles.welcomeSubtitle}>안녕하세요, <Text style={{fontWeight: 'bold', color:'#4A90E2'}}>{userName}</Text>님</Text>
-            </View>
+          <Image source={require('../../assets/images/logo.png')} style={styles.headerLogo} />
+          <View>
+            <Text style={styles.welcomeTitle}>MintonClover</Text>
+            <Text style={styles.welcomeSubtitle}>안녕하세요, <Text style={{ fontWeight: 'bold', color: '#4A90E2' }}>{userName}</Text>님</Text>
+          </View>
         </View>
         <TouchableOpacity style={styles.memberButton} onPress={() => router.push('/admin-members')}>
-            <Text style={styles.memberButtonText}>회원</Text>
+          <Text style={styles.memberButtonText}>회원</Text>
         </TouchableOpacity>
       </View>
 
@@ -108,13 +108,21 @@ const HomeScreen = () => {
 
       <FlatList data={events} renderItem={renderEventItem} keyExtractor={item => item.id} ListEmptyComponent={<Text style={styles.emptyText}>등록된 모임이 없습니다.</Text>} contentContainerStyle={{ paddingBottom: 80 }} />
 
-      {isAdmin && (
+      {/* 🔥 관리자 여부에 따라 버튼 렌더링 */}
+      {isAdmin ? (
+        // 관리자일 경우: 기존 "새 모임" 버튼
         <TouchableOpacity style={styles.extendedFab} onPress={() => router.push('/admin-create')}>
-            {/* 🔥 이모지로 교체 */}
-            <Text style={{fontSize: 20, color: 'white'}}>➕</Text>
-            <Text style={styles.fabText}>새 모임</Text>
+          <Text style={{ fontSize: 20, color: 'white' }}>➕</Text>
+          <Text style={styles.fabText}>새 모임</Text>
+        </TouchableOpacity>
+      ) : (
+        // 일반 회원일 경우: "번개 모임 만들기" 버튼
+        <TouchableOpacity style={[styles.extendedFab, { backgroundColor: '#FF9500' }]} onPress={() => router.push('./create-lightning')}>
+          <Text style={{ fontSize: 20, color: 'white' }}>⚡</Text>
+          <Text style={styles.fabText}>모임 생성</Text>
         </TouchableOpacity>
       )}
+
 
       {/* 모달 부분은 그대로 유지 */}
       <Modal animationType="fade" transparent={true} visible={modalVisible} onRequestClose={() => setModalVisible(false)}>
@@ -161,9 +169,9 @@ const styles = StyleSheet.create({
   modalButtonRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%' },
   modalButton: { borderRadius: 10, padding: 12, elevation: 2, flex: 1, marginHorizontal: 5 },
   modalButtonCancel: { backgroundColor: '#ccc' },
-  modalButtonConfirm: { backgroundColor: '#FF3B30' }, 
+  modalButtonConfirm: { backgroundColor: '#FF3B30' },
   textStyle: { color: 'white', fontWeight: 'bold', textAlign: 'center', fontSize: 16 },
-  
+
   // 🔥 이모지 스타일 추가
   emoji: { fontSize: 16, width: 20, textAlign: 'center' },
 });

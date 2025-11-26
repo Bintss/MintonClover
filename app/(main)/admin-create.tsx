@@ -111,7 +111,7 @@ const AdminCreateScreen = () => {
   const handleSaveEvent = async () => {
     const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
     const dayName = days[date.getDay()];
-    const defaultTitle = isLightning ? `⚡ ${dayName} 번개` : dayName;
+    const defaultTitle = isLightning ? `⚡ ${dayName} 번개` : `${dayName} 정기운동`;
 
     const finalTitle = title.trim() || defaultTitle;
     const finalLocation = location.trim() || '레스피아';

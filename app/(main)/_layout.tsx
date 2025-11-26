@@ -35,6 +35,7 @@ export default function MainTabLayout() {
       <Tabs.Screen name="admin-members" options={{ href: null }} />
       <Tabs.Screen name="admin-matching" options={{ href: null }} />
       <Tabs.Screen name="admin-notice-write" options={{ href: null }} />
+      <Tabs.Screen name="create-lightning" options={{ href: null }} />
     </Tabs>
   );
 }
